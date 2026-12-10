@@ -1,1 +1,30 @@
-
+{
+  "updated_at": "2026-12-10T18:00:00Z",
+  "categories": [
+    {
+      "name": "香港台",
+      "channels": [
+        {
+          "id": 1,
+          "name": "測試新聞台",
+          "urls": [
+            "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+            "https://backup-server.example.com/live/news.m3u8"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "綜合 / 體育",
+      "channels": [
+        {
+          "id": 2,
+          "name": "測試綜合台",
+          "urls": [
+            "https://test-streams.mux.dev/test_001/stream.m3u8"
+          ]
+        }
+      ]
+    }
+  ]
+}
