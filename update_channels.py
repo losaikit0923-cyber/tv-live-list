@@ -1,26 +1,36 @@
-name: Auto Update TV Channels
+import json
+import urllib.request
+from datetime import datetime, timezone
 
-on:
-  schedule:
-    - cron: "0 */6 * * *"
-  workflow_dispatch:
+JSON_FILE = "channels.json"
 
-permissions:
-  contents: write
 
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Run channel updater
-        run: python update_channels.py
-      - name: Commit and push if changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add channels.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update channels" && git push)
+def is_stream_alive(url: str) -> bool:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
+def main():
+    with open(JSON_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    for cat in data.get("categories", []):
+        for ch in cat.get("channels", []):
+            urls = ch.get("urls", [])
+            alive = [u for u in urls if is_stream_alive(u)]
+            dead = [u for u in urls if u not in alive]
+            if alive:
+                ch["urls"] = alive + dead
+
+    data["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    with open(JSON_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()
